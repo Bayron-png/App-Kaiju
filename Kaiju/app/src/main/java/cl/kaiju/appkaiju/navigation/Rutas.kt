@@ -3,17 +3,27 @@ package cl.kaiju.appkaiju.navigation
 sealed class Rutas(val ruta: String) {
     object Login : Rutas("login")
 
-    // Ruta de catalogo de productos
+    // Catálogo para el modo invitado
     object Catalogo : Rutas("catalogo")
     object Inventario : Rutas("inventario")
-    object FormularioProducto : Rutas("formulario_producto")
-    object DetalleProducto : Rutas("detalle_producto/{sku}/{esInvitado}") {
-        fun crearRuta(sku: String, esInvitado: Boolean) =
-            "detalle_producto/$sku/$esInvitado"
+
+    // sku opcional: sin sku crea un producto, con sku lo edita
+    object FormularioProducto : Rutas("formulario_producto?sku={sku}") {
+        fun crearRuta(sku: String? = null) =
+            if (sku == null) "formulario_producto" else "formulario_producto?sku=$sku"
     }
+
+    object DetalleProducto : Rutas("detalle_producto/{sku}") {
+        fun crearRuta(sku: String) = "detalle_producto/$sku"
+    }
+
+    // sku opcional: si viene, el formulario lo trae precargado
+    object Movimiento : Rutas("movimiento?sku={sku}") {
+        fun crearRuta(sku: String = "") =
+            if (sku.isBlank()) "movimiento" else "movimiento?sku=$sku"
+    }
+
     object GestionUsuarios : Rutas("gestion_usuarios")
-    object RegistrarVenta : Rutas("registrar_venta")
-    object Movimiento : Rutas("movimiento")
     object Alertas : Rutas("alertas")
 
     // 🥚 Easter Egg

@@ -5,56 +5,69 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.viewmodel.compose.viewModel
+import cl.kaiju.appkaiju.model.movimiento.TipoMovimiento
 import cl.kaiju.appkaiju.util.NotificacionStock
-import cl.kaiju.appkaiju.viewmodel.catalogo.InventarioViewModel
-import kotlinx.coroutines.launch
+import cl.kaiju.appkaiju.viewmodel.movimiento.MovimientoViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PantallaMovimiento(
-    inventarioViewModel: InventarioViewModel = viewModel(),
+    viewModel: MovimientoViewModel,
     onVolver: () -> Unit,
     onMovimientoRegistrado: () -> Unit
 ) {
-    val estadoMovimiento by inventarioViewModel.estadoMovimiento.collectAsState()
-
-    val scrollState = rememberScrollState()
+    val estado by viewModel.estado.collectAsState()
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
 
     val permisoNotificaciones = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { _ ->
-        // El permiso se comprueba nuevamente cuando se necesita mostrar
-        // una notificación. Si se deniega, el movimiento igualmente se registra.
+        // Si se deniega, el movimiento igualmente queda registrado.
     }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Registrar Movimiento") },
+                title = { Text("Registrar movimiento") },
                 navigationIcon = {
                     IconButton(onClick = onVolver) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Volver"
-                        )
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -67,23 +80,18 @@ fun PantallaMovimiento(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .verticalScroll(scrollState)
+                .verticalScroll(rememberScrollState())
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text(
-                text = "Registro de Entrada o Salida de Stock",
-                style = MaterialTheme.typography.titleMedium
-            )
-
             OutlinedTextField(
-                value = estadoMovimiento.sku,
-                onValueChange = inventarioViewModel::onSkuMovimientoChange,
-                label = { Text("SKU del Producto") },
-                isError = estadoMovimiento.errorSku != null,
-                supportingText = { estadoMovimiento.errorSku?.let { Text(it) } },
+                value = estado.sku,
+                onValueChange = viewModel::onSkuChange,
+                label = { Text("SKU del producto") },
+                isError = estado.errorSku != null,
+                supportingText = { estado.errorSku?.let { Text(it) } },
                 trailingIcon = {
-                    if (estadoMovimiento.errorSku != null) {
+                    if (estado.errorSku != null) {
                         Icon(Icons.Default.Warning, contentDescription = "Error", tint = MaterialTheme.colorScheme.error)
                     }
                 },
@@ -96,86 +104,87 @@ fun PantallaMovimiento(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                FilterChip(
-                    selected = estadoMovimiento.esEntrada,
-                    onClick = { inventarioViewModel.onTipoMovimientoChange(true) },
-                    label = { Text("Entrada (+)") },
-                    modifier = Modifier.weight(1f)
-                )
-
-                FilterChip(
-                    selected = !estadoMovimiento.esEntrada,
-                    onClick = { inventarioViewModel.onTipoMovimientoChange(false) },
-                    label = { Text("Salida (-)") },
-                    modifier = Modifier.weight(1f)
-                )
+                estado.tiposPermitidos.forEach { tipo ->
+                    FilterChip(
+                        selected = estado.tipo == tipo,
+                        onClick = { viewModel.onTipoChange(tipo) },
+                        label = {
+                            Text(
+                                when (tipo) {
+                                    TipoMovimiento.ENTRADA -> "Entrada (+)"
+                                    TipoMovimiento.SALIDA -> "Salida (-)"
+                                    TipoMovimiento.AJUSTE -> "Ajuste (±)"
+                                }
+                            )
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
 
             OutlinedTextField(
-                value = estadoMovimiento.cantidad,
-                onValueChange = inventarioViewModel::onCantidadMovimientoChange,
-                label = { Text("Cantidad") },
-                isError = estadoMovimiento.errorCantidad != null,
-                supportingText = { estadoMovimiento.errorCantidad?.let { Text(it) } },
+                value = estado.cantidad,
+                onValueChange = viewModel::onCantidadChange,
+                label = {
+                    Text(if (estado.tipo == TipoMovimiento.AJUSTE) "Cantidad (use - para restar)" else "Cantidad")
+                },
+                isError = estado.errorCantidad != null,
+                supportingText = { estado.errorCantidad?.let { Text(it) } },
                 trailingIcon = {
-                    if (estadoMovimiento.errorCantidad != null) {
+                    if (estado.errorCantidad != null) {
                         Icon(Icons.Default.Warning, contentDescription = "Error", tint = MaterialTheme.colorScheme.error)
                     }
                 },
                 keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Number,
-                    imeAction = ImeAction.Done
+                    keyboardType = if (estado.tipo == TipoMovimiento.AJUSTE) KeyboardType.Text else KeyboardType.Number,
+                    imeAction = ImeAction.Next
                 ),
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            OutlinedTextField(
+                value = estado.motivo,
+                onValueChange = viewModel::onMotivoChange,
+                label = {
+                    Text(if (estado.tipo == TipoMovimiento.AJUSTE) "Motivo (obligatorio)" else "Motivo (opcional)")
+                },
+                isError = estado.errorMotivo != null,
+                supportingText = { estado.errorMotivo?.let { Text(it) } },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
 
             Button(
                 onClick = {
-                    scope.launch {
-                        val (productoAlerta, exito) = inventarioViewModel.validarYRegistrarMovimiento()
+                    viewModel.registrar { productoAlerta ->
+                        if (productoAlerta != null) {
+                            val permisoConcedido =
+                                Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                                        ContextCompat.checkSelfPermission(
+                                            context,
+                                            Manifest.permission.POST_NOTIFICATIONS
+                                        ) == PackageManager.PERMISSION_GRANTED
 
-                        if (exito) {
-                            if (productoAlerta != null) {
-                                val permisoConcedido =
-                                    Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-                                            ContextCompat.checkSelfPermission(
-                                                context,
-                                                Manifest.permission.POST_NOTIFICATIONS
-                                            ) == PackageManager.PERMISSION_GRANTED
-
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                                    !permisoConcedido
-                                ) {
-                                    permisoNotificaciones.launch(
-                                        Manifest.permission.POST_NOTIFICATIONS
-                                    )
-                                } else {
-                                    NotificacionStock.mostrar(
-                                        context,
-                                        productoAlerta
-                                    )
-                                }
+                            if (permisoConcedido) {
+                                NotificacionStock.mostrar(context, productoAlerta)
+                            } else {
+                                permisoNotificaciones.launch(Manifest.permission.POST_NOTIFICATIONS)
                             }
-
-                            onMovimientoRegistrado()
                         }
+                        onMovimientoRegistrado()
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = !estadoMovimiento.guardando
+                enabled = !estado.guardando && estado.tiposPermitidos.isNotEmpty()
             ) {
-                if (estadoMovimiento.guardando) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
-                        strokeWidth = 2.dp
-                    )
+                if (estado.guardando) {
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text("Registrando...")
                 } else {
-                    Text("Registrar Movimiento")
+                    Text("Registrar movimiento")
                 }
             }
         }
