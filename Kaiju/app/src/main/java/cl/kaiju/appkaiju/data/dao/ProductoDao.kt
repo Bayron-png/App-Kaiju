@@ -11,8 +11,14 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface ProductoDao {
 
-    @Query("SELECT * FROM productos")
+    @Query("SELECT * FROM productos ORDER BY nombre")
     fun obtenerProductos(): Flow<List<Producto>>
+
+    @Query("SELECT * FROM productos WHERE sku = :sku")
+    fun observarProducto(sku: String): Flow<Producto?>
+
+    @Query("SELECT * FROM productos WHERE sku = :sku")
+    suspend fun buscarProducto(sku: String): Producto?
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertarProducto(producto: Producto)
@@ -20,9 +26,6 @@ interface ProductoDao {
     @Update
     suspend fun actualizarProducto(producto: Producto)
 
-    @Query("DELETE FROM productos WHERE sku = :sku")
-    suspend fun eliminarProducto(sku: String)
-
-    @Query("SELECT EXISTS(SELECT 1 FROM productos WHERE sku = :sku)")
+    @Query("SELECT EXISTS(SELECT 1 FROM productos WHERE UPPER(sku) = UPPER(:sku))")
     suspend fun existeSku(sku: String): Boolean
 }
