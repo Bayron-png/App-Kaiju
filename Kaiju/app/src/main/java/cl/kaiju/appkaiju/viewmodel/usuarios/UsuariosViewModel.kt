@@ -96,7 +96,7 @@ class UsuariosViewModel(
         // En edición la contraseña es opcional: si queda vacía no se cambia
         val errPassword = when {
             !form.esEdicion && form.password.isBlank() -> "Ingresa una contraseña."
-            form.password.isNotEmpty() && form.password.length < 6 -> "Mínimo 6 caracteres."
+            form.password.isNotEmpty() && form.password.length < 8 -> "Mínimo 8 caracteres."
             else -> null
         }
         val errRol = if (form.rolId == null) "Selecciona un perfil." else null
