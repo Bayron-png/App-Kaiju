@@ -11,6 +11,7 @@ class AppContainer(context: Context) {
     private val database = AppDatabase.obtenerInstancia(context.applicationContext)
 
     val inventarioRepository = InventarioRepository(
+        database = database,
         productoDao = database.productoDao(),
         movimientoDao = database.movimientoDao()
     )

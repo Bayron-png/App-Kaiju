@@ -1,7 +1,9 @@
 package cl.kaiju.appkaiju.repository.catalogo
 
+import androidx.room.withTransaction
 import cl.kaiju.appkaiju.data.dao.MovimientoDao
 import cl.kaiju.appkaiju.data.dao.ProductoDao
+import cl.kaiju.appkaiju.data.dao.AppDatabase
 import cl.kaiju.appkaiju.model.movimiento.Movimiento
 import cl.kaiju.appkaiju.model.movimiento.TipoMovimiento
 import cl.kaiju.appkaiju.model.producto.Producto
@@ -14,6 +16,7 @@ class ProductoNoEncontradoException(sku: String) : Exception("No existe el produ
 data class ResultadoMovimiento(val anterior: Producto, val actualizado: Producto)
 
 class InventarioRepository(
+    private val database: AppDatabase,
     private val productoDao: ProductoDao,
     private val movimientoDao: MovimientoDao
 ) {
@@ -27,18 +30,21 @@ class InventarioRepository(
     suspend fun existeSku(sku: String): Boolean = productoDao.existeSku(sku.trim())
 
     // Crea el producto y, si trae cantidad inicial, deja registrado el movimiento (trazabilidad).
+    // Las dos escrituras van en una transacción: o se guardan ambas o ninguna.
     suspend fun crearProducto(producto: Producto, usuario: String) {
-        productoDao.insertarProducto(producto)
-        if (producto.cantidadDisponible > 0) {
-            movimientoDao.insertarMovimiento(
-                Movimiento(
-                    skuProducto = producto.sku,
-                    tipo = TipoMovimiento.ENTRADA.etiqueta,
-                    cantidad = producto.cantidadDisponible,
-                    motivo = "Stock inicial",
-                    usuario = usuario
+        database.withTransaction {
+            productoDao.insertarProducto(producto)
+            if (producto.cantidadDisponible > 0) {
+                movimientoDao.insertarMovimiento(
+                    Movimiento(
+                        skuProducto = producto.sku,
+                        tipo = TipoMovimiento.ENTRADA.etiqueta,
+                        cantidad = producto.cantidadDisponible,
+                        motivo = "Stock inicial",
+                        usuario = usuario
+                    )
                 )
-            )
+            }
         }
     }
 
@@ -51,13 +57,14 @@ class InventarioRepository(
 
     // RN-01: la cantidad disponible nunca queda bajo cero (se valida aquí aunque la UI ya lo haga).
     // Entrada suma, salida resta y ajuste suma la cantidad con su signo.
+    // La lectura, el cambio de stock y el movimiento van en una sola transacción.
     suspend fun registrarMovimiento(
         sku: String,
         tipo: TipoMovimiento,
         cantidad: Int,
         motivo: String,
         usuario: String
-    ): ResultadoMovimiento {
+    ): ResultadoMovimiento = database.withTransaction {
         val anterior = productoDao.buscarProducto(sku) ?: throw ProductoNoEncontradoException(sku)
 
         val delta = when (tipo) {
@@ -79,6 +86,6 @@ class InventarioRepository(
                 usuario = usuario
             )
         )
-        return ResultadoMovimiento(anterior, actualizado)
+        ResultadoMovimiento(anterior, actualizado)
     }
 }
