@@ -18,42 +18,89 @@
 El caso de la tienda Kaiju solicita desarrollar una aplicación móvil Android. El objetivo principal  es automatizar y optimizar el registro, la trazabilidad y la gestión del inventario y ventas, reemplazando el control manual actual por uno actualizado en tiempo real.
 
 ## **Funcionalidades implementadas**
-La aplicación móvil **Kaiju** permite consultar y administrar el catálogo de productos de la tienda, incorporando funcionalidades de control de inventario y alertas de stock:
+La aplicación móvil **Kaiju** permite consultar y administrar el catálogo de productos de la tienda, controlar el inventario y gestionar a los usuarios que la utilizan. Cada usuario ve solo lo que le corresponde según su perfil.
+
+### Inicio de sesión y perfiles
+- Inicio de sesión con correo y contraseña, validado contra el backend. Un usuario inexistente o con la clave incorrecta es rechazado.
+- La aplicación reconoce el perfil activo y muestra únicamente las pantallas y acciones que le corresponden.
+- Acceso en **modo invitado**: permite consultar el catálogo y el detalle de los productos, sin registrar nada.
+
+| Función | Administrador | Encargado de inventario | Personal de ventas (Vendedor) | Invitado |
+| --- | :---: | :---: | :---: | :---: |
+| Ver catálogo, buscar, filtrar y ver detalle | ✔ | ✔ | ✔ | ✔ |
+| Crear y editar productos | ✔ | | | |
+| Registrar **entradas** de mercadería | ✔ | ✔ | | |
+| Registrar **salidas** (venta o consumo) | | ✔ | ✔ | |
+| Registrar **ajustes** de inventario (con motivo) | ✔ | ✔ | | |
+| Ver la pantalla de **alertas** de stock | ✔ | ✔ | | |
+| Gestionar usuarios (crear, listar, editar, eliminar) | ✔ | | | |
 
 ### Catálogo de productos
-- Visualización del catálogo de productos disponibles en la aplicación.
-- Acceso al catálogo en modo invitado, permitiendo consultar los productos y sus detalles sin utilizar las funciones de administración.
-- Visualización de información de cada producto, incluyendo nombre, SKU, categoría, precio y cantidad disponible.
-- Consulta del detalle individual de cada producto.
+- Listado con nombre, SKU, categoría, precio y cantidad disponible.
+- Búsqueda por nombre o código y filtro por categoría.
+- Detalle de cada producto con su información básica (nombre, SKU, categoría, precio y cantidad disponible). Es lo único que ve el modo invitado.
 
 ### Administración del catálogo
-- Registro de nuevos productos mediante un formulario.
-- Modificación de la información de los productos existentes.
-- Eliminación de productos del catálogo.
-- Configuración del stock mínimo al momento de registrar un producto.
+- Registro de productos mediante un formulario validado.
+- Edición de los productos existentes (el SKU no se modifica).
+- Configuración del stock mínimo de cada producto.
 
 ### Gestión de inventario
-- Registro de movimientos de inventario asociados a cada producto.
-- Consulta del historial de movimientos de cada producto.
-- Actualización de las cantidades de stock mediante los siguientes tipos de movimiento:
-1. **Ingreso:** aumenta la cantidad disponible del producto.
-2. **Salida:** disminuye la cantidad disponible del producto.
+- Tres tipos de movimiento: **Entrada** (suma), **Salida** (resta) y **Ajuste** (corrige la cantidad, con motivo obligatorio).
+- Cada movimiento guarda fecha, tipo, cantidad, motivo y el usuario que lo registró. Los movimientos no se editan ni se eliminan.
+- Todos los datos de inventario (productos, categorías y movimientos) se guardan en la base de datos local **Room** y se mantienen al cerrar y volver a abrir la app.
 
-### Sistema de alertas de stock
-- Identificación de productos sin stock disponible.
-- Detección de productos con stock bajo según el mínimo configurado para cada uno y productos con stock en 0.
-- Acceso a un apartado de alertas para facilitar la supervisión del inventario y la identificación de productos que requieren reposición.
+### Alertas de stock
+- Identificación de productos agotados y con stock bajo (cantidad disponible igual o menor al stock mínimo).
+- Pantalla de alertas que lista esos productos y permite abrir su detalle.
+- Al registrar un movimiento que deja un producto en alerta, se muestra una **notificación** y el dispositivo **vibra** (en Android 13 o superior se solicita el permiso de notificaciones).
+
+### Gestión de usuarios (Administrador)
+- Listado, creación, edición y eliminación de usuarios, conectados al backend con Retrofit.
+- Asignación de perfil (rol) a cada usuario. En la edición, la contraseña es opcional: si queda vacía no se modifica.
+- La contraseña debe tener al menos 8 caracteres.
+
+### Reglas de negocio
+| ID | Regla |
+| --- | --- |
+| RN-01 | Una salida no puede dejar la cantidad disponible bajo cero. |
+| RN-02 | El precio debe ser mayor que cero y el stock mínimo no puede ser negativo. |
+| RN-03 | El código (SKU) de un producto no se puede repetir. |
+| RN-04 | Un ajuste de inventario exige indicar el motivo. |
+| RN-05 | Cada movimiento queda registrado con fecha y usuario, y no se elimina. |
+| RN-06 | Un producto está en alerta cuando su cantidad disponible es igual o menor a su stock mínimo. |
+
+### Dónde se guarda cada dato
+- **Backend (PostgreSQL):** usuarios, roles y autenticación (token JWT).
+- **App (Room, local):** productos, categorías y movimientos.
+- **API externa (PokeAPI):** solo consulta; no se mezcla con los datos del backend.
 
 ## Endpoints
-Se implementó un Backend para la gestión de productos y usuarios, además de la API pública **"PokeAPI"**, disponiendo de una amplia base de datos con información de pokemones para uso público. 
-|URL del EndPoint                               | Descripción del Endpoint|
-|-----------------------------------------------|-------------------------|
-|`https://pokeapi.co/api/v2/`                   |Corresponde al Endpoint base del Easter Egg, muestra la barra de búsqueda para ingresar el ID o nombre del pokemón a buscar|
-|`https://pokeapi.co/api/v2/pokemon/{nombreOId}`|Muestra el pokemón ingresado en caso de coincidir el ID o nombre con un pokemón registrado en la base de datos|
 
+### Backend de Kaiju
+Base: `http://<IP_DEL_SERVIDOR>:3000/api/v1/` (la configuración de la URL se explica más abajo). El detalle completo y la forma de ejecutarlo están en el [README del backend](https://github.com/Bayron-png/Kaiju-Backend).
 
-### Descripción Easter-Egg
-La función secreta corresponde a un apartado que se accede clickeando repetidamente el logo de kaiju en la pantalla inicio de sesión. Esta pantalla provee información de pokemones como su:
+| Método | Endpoint | Descripción | Acceso |
+| --- | --- | --- | --- |
+| `POST` | `auth/login` | Inicia sesión con correo y contraseña. Devuelve el token JWT y los datos del usuario, incluido su rol. | Público |
+| `GET` | `usuarios` | Lista los usuarios. | Administrador |
+| `POST` | `usuarios` | Crea un usuario (`nombre`, `correo`, `password`, `rol_id`). | Administrador |
+| `PUT` | `usuarios/{id}` | Actualiza nombre, correo, rol y/o contraseña de un usuario. | Administrador |
+| `DELETE` | `usuarios/{id}` | Elimina un usuario. | Administrador |
+| `GET` | `roles` | Lista los roles disponibles (para el selector de perfil). | Administrador |
+
+Las rutas protegidas reciben el token en el encabezado `Authorization: Bearer <token>`, que la app agrega automáticamente.
+
+### API externa: PokeAPI
+La aplicación consume además la API pública **PokeAPI**, con información de pokemones para uso público, mediante un cliente Retrofit independiente del backend.
+
+| URL del Endpoint | Descripción |
+| --- | --- |
+| `https://pokeapi.co/api/v2/` | Base de la API externa. |
+| `https://pokeapi.co/api/v2/pokemon/{nombreOId}` | Devuelve el pokemón cuyo nombre o ID se ingresa, si existe. |
+
+#### Descripción del Easter Egg
+La función secreta es una pantalla de **Pokédex** que se abre pulsando repetidamente el logo de Kaiju en la pantalla de inicio de sesión. Esta pantalla provee información de pokemones como su:
 - ID
 - Nombre
 - Tipo
@@ -61,16 +108,14 @@ La función secreta corresponde a un apartado que se accede clickeando repetidam
 - Peso
 - Imagen del mismo
 
+#### Cómo activar el Easter Egg
+Al pulsar **10 veces seguidas** el logo de la pantalla de inicio de sesión (*Login*), la app abre la pantalla oculta de la Pokédex.
 
-### Cómo activar el Easter Egg
-Al pulsar **10 veces seguidas** en el logo de la pantalla de inicio de sesión (*Login*), se activa el disparador que redirige automáticamente a la pantalla oculta de la Pokédex.
-
-### Cómo probarlo
-Una vez activado el Easter Egg y estando en la pantalla de la Pokédex:
-1. Asegúrate de que el dispositivo tenga conexión a internet (se valida el permiso de red).
-2. Ingresa el nombre de un Pokémon en la barra de búsqueda (por ejemplo: `pikachu`, `charizard`, `bulbasaur`) o su ID numérico (por ejemplo: `25`, `1`).
-3. Presiona el botón de **Buscar**.
-4. La aplicación consultará la PokeAPI y mostrará en pantalla la tarjeta con el ID, nombre, tipo, altura, peso e imagen del Pokémon consultado.
+#### Cómo probarlo
+1. Verifica que el dispositivo tenga conexión a internet.
+2. Ingresa el nombre de un pokemón (por ejemplo: `pikachu`, `charizard`, `bulbasaur`) o su ID numérico (por ejemplo: `25`, `1`).
+3. Presiona **Buscar**.
+4. La app consulta PokeAPI y muestra la tarjeta con ID, nombre, tipo, altura, peso e imagen.
 
 ### Captura del Easter-Egg
 <img width="1080" height="2216" alt="Screenshot_2026-11-04-20-57-57-835_cl kaiju appkaiju-edit" src="https://github.com/user-attachments/assets/1641cb7a-4505-489b-8f55-7bc495aefe34" />
@@ -79,27 +124,55 @@ Una vez activado el Easter Egg y estando en la pantalla de la Pokédex:
 
 ### Requisitos previos
 Antes de ejecutar el proyecto, es necesario contar con:
-- Android Studio, instalado en el equipo.
-- JDK compatible con la versión de Gradle 9.6.0
-- Android SDK.
-- Un dispositivo Android con la depuración USB habilitada o un emulador configurado desde Android Studio.
+- Android Studio instalado.
+- JDK 17 o superior (el que trae Android Studio sirve) y Gradle 9.6.0 (el proyecto lo descarga con el *wrapper*).
+- Android SDK (la app usa `minSdk` 24).
+- Un dispositivo Android con la depuración USB habilitada, o un emulador creado desde Device Manager.
+- El **backend de Kaiju** en ejecución. Se levanta siguiendo el [README del backend](https://github.com/Bayron-png/Kaiju-Backend) (Node.js, PostgreSQL, script SQL y `npm run seed`). Sin el backend, el inicio de sesión y la gestión de usuarios no funcionan; el modo invitado sí.
 
 ### Pasos para ejecutar el proyecto
-1. Obtener el código fuente. Clonar el repositorio del proyecto o descargarlo desde GitHub.
+1. **Obtener el código.** Clonar el repositorio del proyecto o descargarlo desde GitHub.
 ```bash
 git clone https://github.com/Bayron-png/App-Kaiju
 cd App-Kaiju
 ```
+2. **Abrir el proyecto.** En Android Studio elegir **Open** y seleccionar la carpeta **`Kaiju`** que está dentro del repositorio (`App-Kaiju/Kaiju`), no la carpeta raíz: ahí se encuentra el proyecto de Gradle.
 
-2. Abrir el proyecto. Iniciar Android Studio y seleccionar Open. Buscar la carpeta raíz del proyecto y abrirla.
+3. **Sincronizar Gradle.** Esperar a que Android Studio descargue las dependencias necesarias y complete la sincronización del proyecto. Si aparece una solicitud para instalar componentes del SDK, instalarlos según corresponda.
 
-3. Sincronizar Gradle. Esperar a que Android Studio descargue las dependencias necesarias y complete la sincronización del proyecto. Si aparece una solicitud para instalar componentes del SDK, instalarlos según corresponda.
+4. **Configurar la URL del backend** (ver tabla siguiente).
 
-4. Configurar el dispositivo. Conectar un dispositivo Android mediante USB con la depuración habilitada o crear e iniciar un emulador desde Device Manager.
+5. **Iniciar el backend** en el equipo o tener la instancia de AWS en funcionamiento.
 
-5. Ejecutar la aplicación. Seleccionar la configuración de ejecución correspondiente al módulo de la aplicación, normalmente app, y presionar el botón Run.
+6. **Ejecutar la aplicación.** Elegir el módulo `app`, el dispositivo o emulador, y presionar **Run**.
 
-6. Probar las funcionalidades. Una vez iniciada la aplicación, acceder al catálogo en modo invitado o utilizar un perfil con permisos de administración para gestionar productos, registrar movimientos y consultar las alertas de inventario.
+### Configurar la URL del backend
+La URL está en la constante `BASE_URL` del archivo `Kaiju/app/src/main/java/cl/kaiju/appkaiju/data/remote/KaijuApiClient.kt`. Debe terminar en `/`.
+
+| Cómo se ejecuta la app | Valor de `BASE_URL` |
+| --- | --- |
+| Celular por USB, con el backend en el PC (valor actual) | `http://localhost:3000/api/v1/` y ejecutar antes `adb reverse tcp:3000 tcp:3000` |
+| Emulador de Android Studio, con el backend en el PC | `http://10.0.2.2:3000/api/v1/` |
+| Backend en la instancia de AWS | `http://<IP_PUBLICA>:3000/api/v1/` (el puerto 3000 debe estar abierto en el grupo de seguridad) |
+
+La app permite tráfico HTTP (`usesCleartextTraffic`) porque el backend no usa HTTPS.
+
+### Usuarios de prueba
+Se crean con `npm run seed` en el backend:
+
+| Perfil | Correo | Contraseña |
+| --- | --- | --- |
+| Administrador | `admin@kaiju.local` | `Admin123!` |
+| Encargado de inventario | `encargado@kaiju.local` | `Stock123!` |
+| Personal de ventas (Vendedor) | `vendedor@kaiju.local` | `Ventas123!` |
+
+Son solo para desarrollo y pruebas. Los datos de ejemplo del catálogo (5 productos) se crean la primera vez que se abre la app; para volver a ellos hay que desinstalarla o borrar sus datos.
+
+### Pruebas
+- **Unitarias** (JUnit y MockK, sobre ViewModels con el repositorio simulado): `./gradlew test`
+
+### Tecnologías
+Kotlin 2.2, Jetpack Compose, arquitectura MVVM, Room (datos locales), Retrofit con Gson (backend y API externa), Navigation Compose, JUnit y MockK. Android Gradle Plugin 9.4, `minSdk` 24 y `targetSdk` 37.
 
 ### **Carpetas del equipo:**
 - [Drive Caso Kaiju](https://drive.google.com/drive/folders/12vOZTJMERUu-XkpzzRBcUCfUwOX1UqIa?usp=drive_link)
