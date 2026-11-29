@@ -34,7 +34,8 @@ fun PantallaAlertas(
         rol = rol,
         rutaActual = Rutas.Alertas.ruta,
         onNavegar = onNavegar,
-        onCerrarSesion = onCerrarSesion
+        onCerrarSesion = onCerrarSesion,
+        onIrADetalleConCodigo = onSeleccionarAlerta,
     ) { padding ->
         if (alertas.isEmpty()) {
             Box(

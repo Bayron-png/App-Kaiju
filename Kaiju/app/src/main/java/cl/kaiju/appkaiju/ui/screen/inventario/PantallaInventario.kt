@@ -57,6 +57,7 @@ fun PantallaInventario(
         rutaActual = Rutas.Inventario.ruta,
         onNavegar = onNavegar,
         onCerrarSesion = onCerrarSesion,
+        onIrADetalleConCodigo = onIrADetalle,
         floatingActionButton = {
             if (rol.puedeGestionarProductos) {
                 FloatingActionButton(onClick = onIrAFormulario) {

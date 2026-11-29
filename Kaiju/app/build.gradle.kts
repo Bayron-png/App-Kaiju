@@ -38,6 +38,8 @@ android {
 
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
+    // Code Scanner de Google Play Services
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
     // Retrofit + Gson (para consumir la PokéAPI)
     implementation("com.squareup.retrofit2:retrofit:2.11.0")
     implementation("com.squareup.retrofit2:converter-gson:2.11.0")

@@ -30,6 +30,7 @@ fun PlantillaPantallaRol(
     rutaActual: String,
     onNavegar: (String) -> Unit,
     onCerrarSesion: () -> Unit,
+    onIrADetalleConCodigo: (String) -> Unit = {},
     floatingActionButton: @Composable () -> Unit = {},
     contenido: @Composable (PaddingValues) -> Unit
 ){
@@ -63,11 +64,14 @@ fun PlantillaPantallaRol(
         },
         bottomBar = {
             BarraNavegacionRol(
-                rol, rutaActual, onNavegar, onCerrarSesion
+                rol = rol,
+                rutaActual = rutaActual,
+                onNavegar = onNavegar,
+                onCerrarSesion = onCerrarSesion,
+                onIrADetalleConCodigo = onIrADetalleConCodigo
             )
         },
         floatingActionButton = floatingActionButton,
         content = contenido
     )
-
 }
