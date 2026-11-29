@@ -41,6 +41,9 @@ La aplicación móvil **Kaiju** permite consultar y administrar el catálogo de 
 - Detalle de cada producto con su información básica (nombre, SKU, categoría, precio y cantidad disponible). Es lo único que ve el modo invitado.
 - Escáner de códigos de QR/de barras para buscar productos por código.
 
+### Códigos de prueba para escanear
+<img width="795" height="428" alt="image" src="https://github.com/user-attachments/assets/90528dae-c930-4acc-94bb-14f58ef181e4" />
+
 ### Administración del catálogo
 - Registro de productos mediante un formulario validado.
 - Edición de los productos existentes (el SKU no se modifica).
