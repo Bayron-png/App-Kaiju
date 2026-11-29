@@ -184,3 +184,4 @@ Kotlin 2.2, Jetpack Compose, arquitectura MVVM, Room (datos locales), Retrofit c
 - [Diagrama de flujo](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&highlight=0000ff&edit=_blank&layers=1&nav=1&title=Diagrama%20de%20flujo%20-%20app%20Kaiju.drawio&dark=0#Uhttps%3A%2F%2Fdrive.google.com%2Fuc%3Fid%3D1uI4tBsdldcoiiz9aATtBcTlo7mZs2bQp%26export%3Ddownload)
 
 ## Capturas del APK firmado
+<img width="698" height="133" alt="image" src="https://github.com/user-attachments/assets/4a514756-0585-45eb-9d44-abeb1a1660f6" />
