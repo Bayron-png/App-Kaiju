@@ -1,8 +1,32 @@
-/.gradle
-/build
-/captures
-/.externalNativeBuild
-/.cxx
-/.idea
+# Android/IntelliJ standard ignore file
+
+# Built application files
+*.apk
+*.aar
+*.ap_
+*.aab
+
+# Files for the Dalvik VM
+*.dex
+
+# Java class files
+*.class
+
+# Generated files
+**/build/
+.gradle/
+.idea/
+.kotlin/
 *.iml
+
+# Local configuration file (sdk path, etc.)
 local.properties
+
+# OS specific files
+.DS_Store
+.Thumbs.db
+
+# Captures
+/captures
+.externalNativeBuild
+.cxx
