@@ -20,8 +20,18 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        create("release") {
+            storeFile = file("../APK-Firma/kaiju_key") // Ruta del keystore
+            storePassword = "kaiju123"                        // Contraseña de la keystore
+            keyAlias = "kaiju"                                // Alias de la llave
+            keyPassword = "kaiju123"                          // Contraseña de la llave
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.getByName("release")
             optimization {
                 enable = false
             }
