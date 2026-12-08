@@ -1,7 +1,5 @@
 package cl.kaiju.appkaiju.viewmodel.login
 
-import android.util.Patterns
-
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.kaiju.appkaiju.model.login.EstadoLogin
@@ -16,6 +14,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import java.io.IOException
+
+private val EMAIL_REGEX = Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
 
 class LoginViewModel(
     private val usuarioRepository: UsuarioRepository = UsuarioRepository()
@@ -129,7 +129,7 @@ class LoginViewModel(
         if (actual.correo.isBlank()) {
             errCorreo = "Ingrese su correo"
             esValido = false
-        } else if (!Patterns.EMAIL_ADDRESS.matcher(actual.correo).matches()) {
+        } else if (!EMAIL_REGEX.matches(actual.correo)) {
             errCorreo = "Ingrese un correo válido"
             esValido = false
         }

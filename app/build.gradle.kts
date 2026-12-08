@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     id("com.google.devtools.ksp")
+    jacoco
 }
 
 android {
@@ -30,6 +31,9 @@ android {
     }
 
     buildTypes {
+        debug {
+            enableUnitTestCoverage = true
+        }
         release {
             signingConfig = signingConfigs.getByName("release")
             optimization {
@@ -80,4 +84,52 @@ dependencies {
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
     testImplementation(kotlin("test"))
     testImplementation("io.mockk:mockk:1.13.13")
+}
+
+tasks.register<JacocoReport>("jacocoTestReport") {
+    dependsOn("testDebugUnitTest")
+
+    reports {
+        xml.required.set(true)
+        html.required.set(true)
+    }
+
+    val excludes = listOf(
+        "**/R.class",
+        "**/R$*.class",
+        "**/BuildConfig.*",
+        "**/Manifest*.*",
+        "**/*Test*.*",
+        "android/**/*.*",
+        "**/ui/**",
+        "**/theme/**",
+        "**/*_Impl*.*",
+        "**/data/dao/**",
+        "**/navigation/**",
+        "**/di/**",
+        "**/MainActivity*.*",
+        "**/*ComposableSingletons*.*",
+        "**/util/NotificacionStock*.*",
+        "**/util/RememberEasterEggDetectorKt*.*",
+        "**/util/EscanerCodigoBarrasKt*.*"
+    )
+
+    val buildDirPath = layout.buildDirectory.get().asFile
+
+    val classDirs = listOf(
+        "tmp/kotlin-classes/debug",
+        "intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes",
+        "intermediates/javac/debug/compileDebugJavaWithJavac/classes"
+    )
+
+    classDirectories.setFrom(
+        files(classDirs.map { fileTree("$buildDirPath/$it") { exclude(excludes) } })
+    )
+
+    sourceDirectories.setFrom(files("src/main/java", "src/main/kotlin"))
+    executionData.setFrom(
+        fileTree(layout.buildDirectory) {
+            include("**/*.exec")
+        }
+    )
 }

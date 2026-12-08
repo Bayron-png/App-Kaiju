@@ -1,6 +1,6 @@
 package cl.kaiju.appkaiju.viewmodel.usuarios
 
-import android.util.Patterns
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.kaiju.appkaiju.data.remote.dto.UsuarioDto
@@ -16,11 +16,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+private val EMAIL_REGEX = Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
+
 // CRUD de usuarios conectado al backend (solo Administrador).
 class UsuariosViewModel(
     private val repository: UsuarioRepository,
     private val idUsuarioActual: () -> Int? = { SesionActual.usuario?.id }
+
 ) : ViewModel() {
+
 
     private val _estado = MutableStateFlow(EstadoUsuarios())
     val estado: StateFlow<EstadoUsuarios> = _estado.asStateFlow()
@@ -90,7 +94,7 @@ class UsuariosViewModel(
         val errNombre = if (form.nombre.isBlank()) "Ingresa el nombre del usuario." else null
         val errCorreo = when {
             form.correo.isBlank() -> "Ingresa el correo."
-            !Patterns.EMAIL_ADDRESS.matcher(form.correo).matches() -> "Ingresa un correo válido."
+            !EMAIL_REGEX.matches(form.correo) -> "Ingresa un correo válido."
             else -> null
         }
         // En edición la contraseña es opcional: si queda vacía no se cambia
