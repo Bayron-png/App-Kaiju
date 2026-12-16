@@ -12,9 +12,9 @@
 | Mario Ignacio Andrade Salinas   | mar.andrades@duocuc.cl |
 | Bayron Alexander Urrutia Flores | bay.urrutia@duocuc.cl  |
 
-**Repositorio Backend:** [Kaiju - Backend](https://github.com/Bayron-png/Kaiju-Backend)
-**Documentación - Drive** [Documentación Técnica](https://drive.google.com/drive/u/1/folders/1SBgqw4FWNAprm5aMHPZnBIjEqLdFEtUN)
-**Video Presentación EFT** [Video EFT](https://drive.google.com/file/d/1o_zyEUG3KDfKqXhBjax0dZds4-PTpvVb/view?usp=drive_link)
+- **Repositorio Backend:** [Kaiju - Backend](https://github.com/Bayron-png/Kaiju-Backend)
+- **Documentación - Drive** [Documentación Técnica](https://drive.google.com/drive/u/1/folders/1SBgqw4FWNAprm5aMHPZnBIjEqLdFEtUN)
+- **Video Presentación EFT** [Video EFT](https://drive.google.com/file/d/1o_zyEUG3KDfKqXhBjax0dZds4-PTpvVb/view?usp=drive_link)
 
 ## **Contexto**
 El caso de la tienda Kaiju solicita desarrollar una aplicación móvil Android. El objetivo principal  es automatizar y optimizar el registro, la trazabilidad y la gestión del inventario y ventas, reemplazando el control manual actual por uno actualizado en tiempo real.
